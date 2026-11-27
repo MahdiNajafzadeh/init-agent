@@ -1,0 +1,145 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+type: object
+additionalProperties: false
+required:
+  - project_name
+  - project_description
+  - programming_language
+  - libs
+  - files
+  - rules
+  - tools
+  - mcp
+properties:
+  project_name:
+    type: string
+    description: Short identifier of the project.
+    examples:
+      - init-agent
+
+  project_description:
+    type: string
+    description: One-paragraph summary of what the project does.
+    examples:
+      - a command for initialize `AGENTS.md` file at projects as yaml file that can loadable & editable
+
+  programming_language:
+    type: string
+    description: Primary implementation language of the project.
+    examples:
+      - rust
+
+  libs:
+    type: object
+    description: >-
+      Map of library name -> short description of why it is used.
+    additionalProperties:
+      type: string
+    examples:
+      - inquire: It provides several different prompts in order to interactively ask the user for information via the CLI.
+
+  tools:
+    type: object
+    description: >-
+      Map of tool name -> URL or short description of the tool.
+    additionalProperties:
+      type: string
+    examples:
+      - mmdc: https://github.com/user/project
+        pdf2txt: can convert pdf into text file
+
+  rules:
+    type: array
+    description: Ordered list of behavioural rules the agent must follow.
+    items:
+      type: string
+    examples:
+      - - write clean code
+        - before add new feature get confirm from human
+        - before add new dependencies get confirm from human
+
+  files:
+    type: object
+    description: Map of file path -> File descriptor.
+    additionalProperties:
+      $ref: "#/$defs/File"
+    examples:
+      - ./src/main.rs:
+          description: entry point of project
+          permission:
+            read: human,agent
+            write: human,agent
+
+  mcp:
+    type: object
+    description: >-
+      Map of MCP server name -> MCP server descriptor.
+    additionalProperties:
+      $ref: "#/$defs/MCP"
+    examples:
+      - ddgs:
+          description: duckduckgo search engine mcp
+          use:
+            - get image for internet
+            - search for information
+        context7:
+          description: docs for ai coding agents
+          use:
+            - get docs about tools
+
+$defs:
+  File:
+    type: object
+    additionalProperties: false
+    required:
+      - description
+      - permission
+    properties:
+      description:
+        type: string
+        description: What this file is responsible for.
+
+      permission:
+        type: object
+        additionalProperties: false
+        required:
+          - read
+          - write
+        properties:
+          read:
+            type: string
+            description: >-
+              Comma-separated list of actors allowed to read the file
+              (e.g. `human,agent`).
+            # pattern: "^(human|agent)(,\\s*(human|agent))*$"
+            examples:
+              - human,agent
+          write:
+            type: string
+            description: >-
+              Comma-separated list of actors allowed to write the file
+              (e.g. `human,agent`).
+            # pattern: "^(human|agent)(,\\s*(human|agent))*$"
+            examples:
+              - human,agent
+
+  MCP:
+    type: object
+    additionalProperties: false
+    required:
+      - description
+      - use
+    properties:
+      description:
+        type: string
+        description: What this MCP server provides.
+
+      use:
+        type: array
+        description: Things the agent is allowed/expected to use this MCP for.
+        minItems: 1
+        items:
+          type: string
+        examples:
+          - - get image for internet
+            - search for information
