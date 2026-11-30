@@ -9,7 +9,6 @@ required:
   - files
   - rules
   - tools
-  - mcp
 properties:
   project_name:
     type: string
@@ -69,23 +68,6 @@ properties:
           permission:
             read: human,agent
             write: human,agent
-
-  mcp:
-    type: object
-    description: >-
-      Map of MCP server name -> MCP server descriptor.
-    additionalProperties:
-      $ref: "#/$defs/MCP"
-    examples:
-      - ddgs:
-          description: duckduckgo search engine mcp
-          use:
-            - get image for internet
-            - search for information
-        context7:
-          description: docs for ai coding agents
-          use:
-            - get docs about tools
 
 $defs:
   File:

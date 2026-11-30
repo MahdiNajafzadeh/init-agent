@@ -12,8 +12,8 @@ pub fn setup(config: &mut Config) -> Result<()> {
     project_name::prompt(config)?;
     project_description::prompt(config)?;
     stack::prompt(config)?;
+    libs::prompt(config)?;
     tools::prompt(config)?;
     files::prompt(config)?;
-    libs::prompt(config)?;
     Ok(())
 }

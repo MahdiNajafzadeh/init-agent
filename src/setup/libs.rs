@@ -1,35 +1,42 @@
-use anyhow::{Context, Result};
+use std::collections::HashMap;
+
 use crate::config::Config;
-use inquire::{Text, Confirm};
+use anyhow::{Context, Result};
+use inquire::{Confirm, MultiSelect, Text};
 
 pub fn prompt(config: &mut Config) -> Result<()> {
-    loop {
-        if config.libs.is_empty() {
-            println!("No libraries configured.");
-        } else {
-            println!("Libraries:");
-            for (lib, desc) in &config.libs {
-                println!("  - {}: {}", lib, desc);
-            }
+    if !config.libs.is_empty() {
+        let mut defs: Vec<usize> = Vec::new();
+        for index in 0..config.libs.len() {
+            defs.push(index);
         }
-
-        if !Confirm::new("Add a library?").with_help_message("Enter the name and description").prompt().unwrap_or(false) {
-            if !config.libs.is_empty() {
-                if !Confirm::new("Remove a library?").with_help_message("Enter the name of the library to remove").prompt().unwrap_or(false) {
-                    break;
-                }
-                let name = Text::new("Library Name").prompt().context("Failed to prompt for library name")?;
-                if config.libs.remove(&name).is_some() {
-                    println!("Removed {}.", name);
-                } else {
-                    println!("Library {} not found.", name);
-                }
-            } else {
-                break;
-            }
-        } else {
-            let name = Text::new("Library Name").prompt().context("Failed to prompt for library name")?;
-            let desc = Text::new("Library Description").prompt().context("Failed to prompt for library description")?;
+        let libs = MultiSelect::new(
+            "Select Libraries",
+            config.libs.iter().map(|(k, _)| k).collect(),
+        )
+        .with_default(defs.as_slice())
+        .prompt()
+        .context("Failed to prompt for library description")?
+        .iter()
+        .filter_map(|k| if k.trim().len() > 0 { Some(k.trim()) } else { None })
+        .filter_map(|k| config.libs.get_key_value(k))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect::<HashMap<String, String>>();
+        config.libs = libs;
+    }
+    let confirm = Confirm::new("Add new Library ?")
+        .with_default(false)
+        .prompt()
+        .context("Failed to prompt Confirm to Add Library")?;
+    if confirm {
+        loop {
+            let name = Text::new("Library Name")
+                .prompt()
+                .context("Failed to prompt for library name")?;
+            let desc = Text::new("Library Description")
+                .with_default("no-description")
+                .prompt()
+                .context("Failed to prompt for library description")?;
             config.libs.insert(name, desc);
         }
     }
