@@ -1,9 +1,12 @@
 project_name: init-agent
 project_description: a command for initialize `AGENTS.md` file at projects as yaml file that can loadable & editable
 programming_language: rust
+stack: Rust
 tools:
-  mmdc: https://github.com/user/project
   pdf2txt: can convert pdf into text file
+  cargo: Rust package manager
+  git: Version control system
+  mmdc: https://github.com/user/project
 libs:
   inquire: It provides several different prompts in order to interactively ask the user for information via the CLI.
 files:

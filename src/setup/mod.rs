@@ -6,13 +6,14 @@ pub mod project_description;
 pub mod stack;
 pub mod tools;
 pub mod files;
+pub mod libs;
 
 pub fn setup(config: &mut Config) -> Result<()> {
-    todo!("implement sub-function to use in this function");
-    // let _ = project_name::prompt(config).context("faild to setup {}")?;
-    // let _ = project_description::prompt(config).context("faild to setup {}")?;
-    // let _ = stack::prompt(config).context("faild to setup {}")?;
-    // let _ = tools::prompt(config).context("faild to setup {}")?;
-    // let _ = files::prompt(config).context("faild to setup {}")?;
+    project_name::prompt(config)?;
+    project_description::prompt(config)?;
+    stack::prompt(config)?;
+    tools::prompt(config)?;
+    files::prompt(config)?;
+    libs::prompt(config)?;
     Ok(())
 }

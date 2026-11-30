@@ -8,10 +8,9 @@ pub mod rust;
 
 
 pub fn autodetect(config: &mut Config) -> Result<()> {
-    todo!("implement autodetect project_description function");
-    // javascript::autodetect();
-    // php::autodetect();
-    // python::autodetect();
-    // rust::autodetect();
+    javascript::autodetect(config)?;
+    php::autodetect(config)?;
+    python::autodetect(config)?;
+    rust::autodetect(config)?;
     Ok(())
 }
